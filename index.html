@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Russisch lernen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1c3f94">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: freundlich, klar, wie ein gutes Schulheft – ermutigend, nicht verspielt
+   IDEA: eine russische Karteikarten-Box plus Stundenplan
+   PICTURE: die große Karteikarte oben, sofort klickbar und vorlesbar
+   COLOUR and TYPE: Blau-Feld oben, Weiß, Rot als Akzent; Rubik + PT Sans (beide für Kyrillisch gebaut)
+   LAYOUT: Titel + Karte im blauen Band, darunter Plan, Alphabet, Wortschatz, Nachsprechen */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1426);--ink:light-dark(#141a33,#e9ecf7);--mut:light-dark(#5b6280,#a3aac6);--blue:light-dark(#1c3f94,#1a2f6e);--red:#d63a2b;--line:light-dark(#dfe3ef,#2a3255);--tile:light-dark(#f4f6fb,#182040)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "PT Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;font-weight:700;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:32px}h3{font-size:19px;font-weight:500}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.in{max-width:1240px;margin:0 auto}
+html{scroll-padding-top:72px}.scroll{overflow-x:auto}.scroll a{flex:none}
+.hero{background:var(--blue);color:#fff}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{color:#d7def5;max-width:34em}
+nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5;align-items:center}
+nav a{color:var(--ink);text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700;white-space:nowrap}
+nav a:hover{background:var(--tile)}
+.ctl{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap;font-size:15px;color:var(--mut)}
+input[type=range]{width:110px;accent-color:var(--red)}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--tile);color:var(--ink);padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.voice{margin-top:14px;font-size:15px;padding:10px 14px;border-radius:12px;background:#ffffff1a;color:#fff}
+.voice.warn{background:#ffd8d3;color:#5a1109}
+/* Karteikarte */
+.card{background:#fff;color:#141a33;border-radius:22px;padding:28px;box-shadow:0 18px 0 -6px #ffffff33,0 30px 60px -20px #0008;min-height:320px;display:flex;flex-direction:column}
+.card .meta{display:flex;justify-content:space-between;color:#5b6280;font-size:14px;gap:8px;flex-wrap:wrap}
+.card .face{flex:1;display:grid;place-items:center;text-align:center;cursor:pointer;padding:18px 0;border:0;background:none;color:inherit;min-height:160px}
+.big{font-family:Rubik,sans-serif;font-weight:500;font-size:clamp(34px,6vw,58px);line-height:1.1;display:block}
+.sub{display:block;color:#5b6280;margin-top:8px;font-size:18px}
+.tr{display:block;margin-top:14px;font-family:Rubik,sans-serif;font-weight:500;font-size:clamp(22px,3.4vw,30px);color:#1c3f94}
+.card .row{display:flex;gap:8px;flex-wrap:wrap}.card .row button{flex:1 1 auto;background:#f0f2f8;color:#141a33;border-color:#dfe3ef}
+.card .row .ok{background:#1f8a5b;border-color:#1f8a5b;color:#fff}.card .row .again{background:var(--red);border-color:var(--red);color:#fff}
+.bar{height:8px;background:#e6e9f3;border-radius:9px;overflow:hidden;margin:14px 0 4px}.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+/* Plan */
+.plan{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.weeks{list-style:none;padding:0;margin:0}
+.weeks li{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.weeks b{font-family:Rubik,sans-serif;font-size:19px;color:var(--red);white-space:nowrap}
+.weeks span{color:var(--mut);display:block;font-size:15px}
+.day{background:var(--tile);border-radius:18px;padding:22px}
+.seg{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:10px;align-items:center;margin:12px 0}
+.seg .m{font-family:Rubik,sans-serif;font-weight:700;white-space:nowrap}
+.seg .t{background:var(--blue);color:#fff;border-radius:8px;padding:6px 10px;font-size:15px}
+.tips{margin:18px 0 0;padding-left:1.1em;color:var(--mut);font-size:15px}
+/* Kacheln */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{text-align:left;padding:12px 14px;min-height:80px;height:auto;display:block;border-radius:14px;background:var(--tile)}
+.tile:hover{border-color:var(--red)}
+.tile .r{font-family:Rubik,sans-serif;font-size:21px;font-weight:500;display:block}
+.tile .x{font-size:14px;color:var(--mut);display:block}
+.tile .d{font-size:15px;display:block}
+.tile.on{outline:3px solid var(--red)}
+.cat{margin:28px 0 10px}
+.abc .r{font-size:30px}
+.hint{color:var(--mut);font-size:15px;max-width:60em}
+/* Sätze */
+.sent{list-style:none;padding:0;margin:0}
+.sent li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.sent li.on{background:linear-gradient(90deg,#d63a2b22,transparent)}
+.play{width:44px;padding:0;border-radius:50%;background:var(--red);border-color:var(--red);color:#fff;font-size:15px}
+.sent .r{font-family:Rubik,sans-serif;font-size:20px;font-weight:500;display:block}
+.sent .d{color:var(--mut);font-size:15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.status{font-weight:700;color:var(--red)}
+footer{color:var(--mut);font-size:14px}
+@media(max-width:820px){.hero .in,.plan{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.weeks li{grid-template-columns:minmax(0,1fr);gap:2px}.ctl label{display:none}h2{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="in">
+  <div>
+    <h1>Russisch lernen: dein 12-Wochen-Start</h1>
+    <p>30 Minuten am Tag reichen. Erst die kyrillische Schrift, dann die wichtigsten 100 Wörter und Sätze – jedes Wort kannst du dir vorlesen lassen und nachsprechen.</p>
+    <div class="voice" id="voice">Stimme wird gesucht …</div>
+  </div>
+  <div class="card" aria-live="polite">
+    <div class="meta"><span id="fcCat">Karteikarten</span><span id="fcCount"></span></div>
+    <button class="face" id="fcFace" type="button" aria-label="Karte umdrehen"></button>
+    <div class="row">
+      <button type="button" id="fcSay">▶ Anhören</button>
+      <button type="button" class="again" id="fcAgain">Nochmal</button>
+      <button type="button" class="ok" id="fcOk">Kann ich</button>
+    </div>
+    <div class="bar"><i id="fcBar"></i></div>
+    <div class="row" style="margin-top:8px">
+      <select id="fcSel" aria-label="Kategorie"></select>
+      <button type="button" id="fcDir">RU → DE</button>
+      <button type="button" id="fcShow">Übersetzung: an</button>
+      <button type="button" id="fcReset">Fortschritt zurücksetzen</button>
+    </div>
+  </div>
+</div></header>
+
+<nav class="scroll">
+  <a href="#plan">Zeitplan</a><a href="#alphabet">Alphabet</a><a href="#wortschatz">Wortschatz</a><a href="#nachsprechen">Nachsprechen</a>
+  <span class="ctl"><label for="rate">Tempo</label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.85" aria-label="Sprechtempo"><span id="rateV">0,85×</span></span>
+</nav>
+
+<section class="band" id="plan"><div class="in plan">
+  <div>
+    <h2>Zeitplan: 12 Wochen, 30 Minuten täglich</h2>
+    <ul class="weeks" id="weeks"></ul>
+  </div>
+  <aside class="day">
+    <h3>So sieht ein Lerntag aus</h3>
+    <div class="seg"><span class="m">5 min</span><span class="t" style="width:35%">Wiederholen</span></div>
+    <div class="seg"><span class="m">10 min</span><span class="t" style="width:70%">Neue Wörter (Karteikarten)</span></div>
+    <div class="seg"><span class="m">10 min</span><span class="t" style="width:70%">Anhören &amp; nachsprechen</span></div>
+    <div class="seg"><span class="m">5 min</span><span class="t" style="width:35%">Abschreiben</span></div>
+    <ul class="tips">
+      <li>Lieber jeden Tag 20 Minuten als einmal pro Woche zwei Stunden.</li>
+      <li>Pro Tag 5–10 neue Wörter, nicht mehr.</li>
+      <li>Laut sprechen, auch wenn's komisch klingt – Mund und Ohr lernen mit.</li>
+      <li>Der Akzent (´) zeigt die betonte Silbe. Unbetontes „o“ klingt wie „a“: молоко́ = „malakó“.</li>
+      <li>Ab Woche 5: einmal pro Woche ein kurzes russisches Video mit Untertiteln.</li>
+    </ul>
+  </aside>
+</div></section>
+
+<section class="band" id="alphabet" style="background:var(--tile)"><div class="in">
+  <h2>Das kyrillische Alphabet</h2>
+  <p class="hint">Antippen spielt ein Beispielwort ab. Tipp: Lerne zuerst die „falschen Freunde“ – В (w), Н (n), Р (r), С (s), У (u), Х (ch) sehen lateinisch aus, klingen aber anders.</p>
+  <div class="grid abc" id="abc"></div>
+</div></section>
+
+<section class="band" id="wortschatz"><div class="in">
+  <h2>Die wichtigsten Wörter</h2>
+  <p class="hint">Rund 100 Grundwörter nach Themen. Antippen zum Anhören. Die Umschrift ist eine Aussprachehilfe auf Deutsch, keine offizielle Transliteration.</p>
+  <div id="vocab"></div>
+</div></section>
+
+<section class="band" id="nachsprechen" style="background:var(--tile)"><div class="in">
+  <h2>Sätze zum Nachsprechen</h2>
+  <p class="hint">Methode „Shadowing“: Satz anhören, Pause, laut nachsprechen. Im Auto-Modus wird jeder Satz zweimal gesprochen, danach bleibt eine Pause für dich.</p>
+  <div class="tools">
+    <button type="button" class="pri" id="auto">▶ Auto-Modus starten</button>
+    <span class="status" id="autoS"></span>
+  </div>
+  <ul class="sent" id="sent"></ul>
+</div></section>
+
+<footer class="band"><div class="in">
+  Die Audios kommen von der Sprachausgabe deines Geräts. Für natürlichere Aufnahmen echter Sprecher: <a href="https://forvo.com/languages/ru/">forvo.com</a> (Einzelwörter). Fürs tägliche Wiederholen eignen sich Apps wie Anki oder Duolingo.
+</div></footer>
+
+<script>
+{
+const PLAN=[
+ ["Woche 1–2","Kyrillisches Alphabet","Täglich 5 Buchstaben, Beispielwörter vorlesen lassen und abschreiben."],
+ ["Woche 3–4","Begrüßen, vorstellen, Zahlen","Kategorien „Begrüßung“ und „Zahlen“, Sätze 1–6 nachsprechen."],
+ ["Woche 5–6","Essen, Einkaufen, Orte","Kategorien „Essen“ und „Orte“, Sätze 7–11. Erste kurze Videos."],
+ ["Woche 7–8","Personen, Familie, Verben","Ich/du/er …, Verben im Präsens (я говорю́, ты говори́шь …)."],
+ ["Woche 9–10","Fragen, Zeit, Beschreiben","Fragewörter und Adjektive, eigene einfache Sätze bilden."],
+ ["Woche 11–12","Kleine Gespräche","Alle Sätze im Auto-Modus, Vergangenheit (я был / была́), Tandempartner suchen."]
+];
+const ABC=[["А а","a","ма́ма"],["Б б","b","брат"],["В в","w","вода́"],["Г г","g","го́род"],["Д д","d","дом"],["Е е","je","есть"],["Ё ё","jo","ёж"],["Ж ж","sch wie Garage","журна́л"],["З з","s wie Sonne","зима́"],["И и","i","и́мя"],["Й й","j","чай"],["К к","k","кот"],["Л л","l","ла́мпа"],["М м","m","мо́ре"],["Н н","n","нос"],["О о","o (unbetont a)","окно́"],["П п","p","па́па"],["Р р","gerolltes r","ры́ба"],["С с","ss","сыр"],["Т т","t","торт"],["У у","u","у́тро"],["Ф ф","f","фо́то"],["Х х","ch wie Bach","хлеб"],["Ц ц","z","цирк"],["Ч ч","tsch","чай"],["Ш ш","sch","шко́ла"],["Щ щ","weiches schtsch","щи"],["Ъ ъ","Härtezeichen","объе́кт"],["Ы ы","dumpfes i","сыр"],["Ь ь","Weichheitszeichen","соль"],["Э э","e","э́то"],["Ю ю","ju","юг"],["Я я","ja","я́блоко"]];
+const V={
+"Begrüßung":[["Здра́вствуйте","sdrástwujtje","Guten Tag (formell)"],["Приве́т","priwjét","Hallo"],["До свида́ния","da swidánija","Auf Wiedersehen"],["Пока́","paká","Tschüss"],["Спаси́бо","spassíba","Danke"],["Пожа́луйста","paschálusta","Bitte"],["Да","da","Ja"],["Нет","njet","Nein"],["Извини́те","iswinítje","Entschuldigung"],["Как дела́?","kak djelá","Wie geht's?"],["Хорошо́","charaschó","Gut"],["Меня́ зову́т …","minjá sawút","Ich heiße …"],["О́чень прия́тно","ótschin prijátna","Freut mich"],["Я не понима́ю","ja nje panimáju","Ich verstehe nicht"]],
+"Zahlen":[["оди́н","adín","1"],["два","dwa","2"],["три","tri","3"],["четы́ре","tschitýrje","4"],["пять","pjat","5"],["шесть","schest","6"],["семь","sjem","7"],["во́семь","wóssim","8"],["де́вять","djéwit","9"],["де́сять","djéssit","10"],["два́дцать","dwázat","20"],["сто","sto","100"]],
+"Personen & Familie":[["я","ja","ich"],["ты","ty","du"],["он","on","er"],["она́","aná","sie"],["мы","my","wir"],["вы","wy","ihr / Sie"],["они́","aní","sie (Plural)"],["ма́ма","máma","Mama"],["па́па","pápa","Papa"],["брат","brat","Bruder"],["сестра́","sistrá","Schwester"],["друг","druk","Freund"],["семья́","simjá","Familie"]],
+"Essen & Trinken":[["вода́","wadá","Wasser"],["хлеб","chljep","Brot"],["ко́фе","kófe","Kaffee"],["чай","tschaj","Tee"],["молоко́","malakó","Milch"],["мя́со","mjása","Fleisch"],["ры́ба","rýba","Fisch"],["сыр","syr","Käse"],["я́блоко","jáblaka","Apfel"],["суп","sup","Suppe"]],
+"Orte":[["дом","dom","Haus, Zuhause"],["рабо́та","rabóta","Arbeit"],["магази́н","magasín","Geschäft"],["вокза́л","wagsál","Bahnhof"],["апте́ка","aptjéka","Apotheke"],["у́лица","úliza","Straße"],["го́род","górat","Stadt"],["туале́т","tualjét","Toilette"]],
+"Verben":[["говори́ть","gawarít","sprechen"],["понима́ть","panimát","verstehen"],["хоте́ть","chatjét","wollen"],["есть","jest","essen"],["пить","pit","trinken"],["идти́","ittí","gehen"],["знать","snat","wissen"],["люби́ть","ljubít","lieben, mögen"],["жить","schyt","wohnen, leben"],["рабо́тать","rabótat","arbeiten"],["учи́ть","utschít","lernen"]],
+"Fragen & Zeit":[["что?","schto","was?"],["кто?","kto","wer?"],["где?","gdje","wo?"],["когда́?","kagdá","wann?"],["ско́лько?","skólka","wie viel?"],["почему́?","patschimú","warum?"],["сего́дня","siwódnja","heute"],["за́втра","sáftra","morgen"],["вчера́","ftschirá","gestern"],["сейча́с","sejtschás","jetzt"]],
+"Adjektive":[["большо́й","balschój","groß"],["ма́ленький","málinkij","klein"],["хоро́ший","charóschij","gut"],["плохо́й","plachój","schlecht"],["но́вый","nówyj","neu"],["ста́рый","stáryj","alt"]]
+};
+const S=[["Здра́вствуйте! Меня́ зову́т А́нна.","Guten Tag! Ich heiße Anna."],["Как вас зову́т?","Wie heißen Sie?"],["О́чень прия́тно.","Freut mich sehr."],["Я из Герма́нии.","Ich komme aus Deutschland."],["Я немно́го говорю́ по-ру́сски.","Ich spreche ein bisschen Russisch."],["Повтори́те, пожа́луйста.","Wiederholen Sie bitte."],["Говори́те ме́дленнее, пожа́луйста.","Sprechen Sie bitte langsamer."],["Ско́лько э́то сто́ит?","Was kostet das?"],["Где нахо́дится вокза́л?","Wo ist der Bahnhof?"],["Я хочу́ ко́фе с молоко́м.","Ich möchte Kaffee mit Milch."],["Счёт, пожа́луйста.","Die Rechnung, bitte."],["Я учу́ ру́сский язы́к.","Ich lerne Russisch."],["Мне нра́вится э́тот го́род.","Mir gefällt diese Stadt."],["Что вы де́лаете сего́дня ве́чером?","Was machen Sie heute Abend?"],["До за́втра!","Bis morgen!"]];
+
+const $=id=>document.getElementById(id);
+const strip=s=>s.replace(/́/g,'').replace('…','');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* Sprachausgabe */
+let voice=null,rate=store.get('ru-rate',0.85);
+const hasTTS='speechSynthesis' in window;
+function findVoice(){
+  if(!hasTTS){$('voice').className='voice warn';$('voice').textContent='Dein Browser unterstützt keine Sprachausgabe. Öffne die Seite in Chrome, Edge oder Safari.';return}
+  const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>/^ru/i.test(v.lang))||null;
+  const el=$('voice');
+  if(voice){el.className='voice';el.textContent='Russische Stimme: '+voice.name+' – tippe auf ein Wort zum Anhören.'}
+  else if(vs.length){el.className='voice warn';el.innerHTML='Keine russische Stimme gefunden. Windows: Einstellungen → Zeit und Sprache → Sprache → Russisch hinzufügen (mit Sprachausgabe). Mac: Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Russisch. Danach Seite neu laden.'}
+}
+if(hasTTS){findVoice();speechSynthesis.onvoiceschanged=findVoice;setTimeout(findVoice,800)}
+function say(t,done){
+  if(!hasTTS){done&&done();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(strip(t));u.lang='ru-RU';if(voice)u.voice=voice;u.rate=rate;if(done){u.onend=done;u.onerror=done}speechSynthesis.speak(u)}catch(e){done&&done()}
+}
+$('rate').value=rate;const showRate=()=>$('rateV').textContent=String(rate.toFixed(2)).replace('.',',')+'×';showRate();
+$('rate').addEventListener('input',e=>{rate=+e.target.value;showRate();store.set('ru-rate',rate)});
+
+/* Inhalte rendern */
+$('weeks').innerHTML=PLAN.map(([w,t,d])=>`<li><b>${w}</b><div><strong>${t}</strong><span>${d}</span></div></li>`).join('');
+$('abc').innerHTML=ABC.map(([l,s,w])=>`<button class="tile" type="button" data-say="${esc(w)}"><span class="r">${l}</span><span class="x">${esc(s)}</span><span class="d">${esc(w)}</span></button>`).join('');
+$('vocab').innerHTML=Object.entries(V).map(([c,ws])=>`<h3 class="cat">${c}</h3><div class="grid">${ws.map(([r,t,d])=>`<button class="tile" type="button" data-say="${esc(r)}"><span class="r">${esc(r)}</span><span class="x">${esc(t)}</span><span class="d">${esc(d)}</span></button>`).join('')}</div>`).join('');
+$('sent').innerHTML=S.map(([r,d],i)=>`<li id="s${i}"><button class="play" type="button" data-say="${esc(r)}" aria-label="Satz ${i+1} anhören">▶</button><div><span class="r">${esc(r)}</span><span class="d">${esc(d)}</span></div></li>`).join('');
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;stopAuto();document.querySelectorAll('.tile.on').forEach(x=>x.classList.remove('on'));if(b.classList.contains('tile'))b.classList.add('on');say(b.dataset.say)});
+
+/* Auto-Modus (Shadowing) */
+let autoOn=false,timer=null;
+function stopAuto(){if(!autoOn)return;autoOn=false;clearTimeout(timer);if(hasTTS)speechSynthesis.cancel();$('auto').textContent='▶ Auto-Modus starten';$('autoS').textContent='';document.querySelectorAll('.sent li.on').forEach(x=>x.classList.remove('on'))}
+function step(i,rep){
+  if(!autoOn)return;
+  if(i>=S.length){stopAuto();$('autoS').textContent='Fertig – super!';return}
+  document.querySelectorAll('.sent li.on').forEach(x=>x.classList.remove('on'));
+  const li=$('s'+i);li.classList.add('on');li.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  $('autoS').textContent='Satz '+(i+1)+' von '+S.length+' – hören';
+  const txt=S[i][0],pause=Math.max(1800,strip(txt).length*130/rate);
+  say(txt,()=>{if(!autoOn)return;$('autoS').textContent='Satz '+(i+1)+' – jetzt du!';timer=setTimeout(()=>rep?step(i,false):step(i+1,true),pause)});
+}
+$('auto').addEventListener('click',()=>{if(autoOn){stopAuto();return}autoOn=true;$('auto').textContent='■ Stopp';step(0,true)});
+
+/* Karteikarten */
+const ALL=Object.entries(V).flatMap(([c,ws])=>ws.map(w=>({c,r:w[0],t:w[1],d:w[2]})));
+let known=new Set(store.get('ru-known',[])),cat=store.get('ru-cat','Begrüßung'),dir=store.get('ru-dir','ru'),showT=store.get('ru-show',true),flipped=false,cur=null;
+$('fcSel').innerHTML=['Alle',...Object.keys(V)].map(c=>`<option${c===cat?' selected':''}>${c}</option>`).join('');
+const pool=()=>ALL.filter(w=>cat==='Alle'||w.c===cat);
+function pick(){const p=pool(),open=p.filter(w=>!known.has(w.r));const src=open.length?open:p;let n;do{n=src[Math.floor(Math.random()*src.length)]}while(src.length>1&&n===cur);cur=n;flipped=false;draw()}
+function draw(){
+  const p=pool(),k=p.filter(w=>known.has(w.r)).length;
+  $('fcCat').textContent=cat==='Alle'?'Alle Kategorien':cat;
+  $('fcCount').textContent=k+' von '+p.length+' gelernt';
+  $('fcBar').style.width=(p.length?k/p.length*100:0)+'%';
+  $('fcDir').textContent=dir==='ru'?'RU → DE':'DE → RU';
+  $('fcShow').textContent='Übersetzung: '+(showT?'an':'aus');
+  const reveal=showT||flipped;let h;
+  if(dir==='ru')h=`<span class="big">${esc(cur.r)}</span><span class="sub">${esc(cur.t)}</span>`+(reveal?`<span class="tr">${esc(cur.d)}</span>`:`<span class="sub">Tippen für Übersetzung</span>`);
+  else h=`<span class="big">${esc(cur.d)}</span>`+(reveal?`<span class="tr">${esc(cur.r)}</span><span class="sub">${esc(cur.t)}</span>`:`<span class="sub">Tippen für Russisch</span>`);
+  $('fcFace').innerHTML=`<span>${h}</span>`;
+}
+$('fcFace').addEventListener('click',()=>{flipped=!flipped;draw();if(dir==='ru'||showT||flipped)say(cur.r)});
+$('fcShow').addEventListener('click',()=>{showT=!showT;store.set('ru-show',showT);flipped=false;draw()});
+$('fcSay').addEventListener('click',()=>say(cur.r));
+$('fcOk').addEventListener('click',()=>{known.add(cur.r);store.set('ru-known',[...known]);pick()});
+$('fcAgain').addEventListener('click',()=>{known.delete(cur.r);store.set('ru-known',[...known]);pick()});
+$('fcSel').addEventListener('change',e=>{cat=e.target.value;store.set('ru-cat',cat);pick()});
+$('fcDir').addEventListener('click',()=>{dir=dir==='ru'?'de':'ru';store.set('ru-dir',dir);flipped=false;draw()});
+$('fcReset').addEventListener('click',()=>{pool().forEach(w=>known.delete(w.r));store.set('ru-known',[...known]);pick()});
+pick();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+</script>
+</body>
+</html>
