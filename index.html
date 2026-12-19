@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Russisch lernen</title>
+<meta name="claude:search" content="Lern-App für Russisch mit 300 Grundwörtern nach Themen, kyrillischem Alphabet, Karteikarten, Quiz und Sätzen zum Nachsprechen. Wörter antippen und anhören, gelernte abhaken, Auto-Modus zum Hören nebenbei und ein 12-Wochen-Plan. Ähnlich einem Vokabeltrainer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=PT+Sans:wght@400;700&display=swap">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c3f94">
 <link rel="icon" href="icon-192.png">
@@ -77,6 +79,34 @@ button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(
 .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
 .status{font-weight:700;color:var(--red)}
 footer{color:var(--mut);font-size:14px}
+.now{background:var(--bg);border:1px solid var(--line);border-left:8px solid var(--red);border-radius:16px;padding:18px 20px;margin:0 0 18px;display:grid;gap:6px}
+.now .d{font-size:clamp(20px,4vw,26px);font-weight:700}
+.now .r{font-family:Rubik,sans-serif;font-weight:500;font-size:clamp(28px,6vw,42px);line-height:1.15;color:var(--red)}
+.now[hidden]{display:none}
+/* Neu: Chips, Lerntage, Quiz */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.chip{border-radius:999px;font-size:15px;padding:0 14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,44px));gap:6px;margin-top:10px}
+.days button{padding:0;font-size:14px;border-radius:10px;background:var(--bg)}
+.days button.dn{background:#1f8a5b;border-color:#1f8a5b;color:#fff;font-weight:700}
+.days button.nx{outline:2px solid var(--red)}
+.dsum{font-weight:700;margin:18px 0 0}
+.qbox{max-width:720px}
+.qcard{background:var(--tile);border-radius:20px;padding:24px;text-align:center;display:grid;gap:10px}
+.qcard .big{color:var(--ink)}
+.qcard .sub{color:var(--mut)}
+.opts{display:grid;gap:10px;margin-top:12px}
+.opts button{text-align:left;min-height:54px;font-size:18px;background:var(--bg)}
+.opts .rr{background:#1f8a5b;border-color:#1f8a5b;color:#fff}
+.opts .ww{background:var(--red);border-color:var(--red);color:#fff}
+.score{font-family:Rubik,sans-serif;font-size:clamp(48px,10vw,72px);font-weight:700;color:var(--red);line-height:1}
+.tw{position:relative}.tw .tile{width:100%;padding-right:50px}
+.mk{position:absolute;top:6px;right:6px;width:40px;min-height:40px;padding:0;border-radius:50%;background:var(--bg);font-size:17px}
+.mk[aria-pressed=true]{background:#1f8a5b;border-color:#1f8a5b;color:#fff}
+.tw.kn .tile{opacity:.6}
+.cat small{font-size:14px;color:var(--mut);font-weight:400}
+#nowOk{justify-self:start;margin-top:6px}
 @media(max-width:820px){.hero .in,.plan{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.weeks li{grid-template-columns:minmax(0,1fr);gap:2px}.ctl label{display:none}h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
@@ -86,7 +116,7 @@ footer{color:var(--mut);font-size:14px}
 <header class="band hero"><div class="in">
   <div>
     <h1>Russisch lernen: dein 12-Wochen-Start</h1>
-    <p>30 Minuten am Tag reichen. Erst die kyrillische Schrift, dann die wichtigsten 100 Wörter und Sätze – jedes Wort kannst du dir vorlesen lassen und nachsprechen.</p>
+    <p>30 Minuten am Tag reichen. Erst die kyrillische Schrift, dann 300 wichtige Wörter und Sätze – jedes Wort kannst du dir vorlesen lassen und nachsprechen.</p>
     <div class="voice" id="voice">Stimme wird gesucht …</div>
   </div>
   <div class="card" aria-live="polite">
@@ -108,7 +138,7 @@ footer{color:var(--mut);font-size:14px}
 </div></header>
 
 <nav class="scroll">
-  <a href="#plan">Zeitplan</a><a href="#alphabet">Alphabet</a><a href="#wortschatz">Wortschatz</a><a href="#nachsprechen">Nachsprechen</a>
+  <a href="#plan">Zeitplan</a><a href="#alphabet">Alphabet</a><a href="#wortschatz">Wortschatz</a><a href="#nachsprechen">Nachsprechen</a><a href="#quiz">Quiz</a>
   <span class="ctl"><label for="rate">Tempo</label><input type="range" id="rate" min="0.5" max="1.2" step="0.05" value="0.85" aria-label="Sprechtempo"><span id="rateV">0,85×</span></span>
 </nav>
 
@@ -130,29 +160,49 @@ footer{color:var(--mut);font-size:14px}
       <li>Der Akzent (´) zeigt die betonte Silbe. Unbetontes „o“ klingt wie „a“: молоко́ = „malakó“.</li>
       <li>Ab Woche 5: einmal pro Woche ein kurzes russisches Video mit Untertiteln.</li>
     </ul>
+    <p class="dsum" id="dsum"></p>
+    <p class="hint" style="margin:2px 0 0">Tippe nach jedem Lerntag auf das Feld. Rot umrandet ist heute dran.</p>
+    <div class="days" id="days"></div>
   </aside>
 </div></section>
 
 <section class="band" id="alphabet" style="background:var(--tile)"><div class="in">
   <h2>Das kyrillische Alphabet</h2>
   <p class="hint">Antippen spielt ein Beispielwort ab. Tipp: Lerne zuerst die „falschen Freunde“ – В (w), Н (n), Р (r), С (s), У (u), Х (ch) sehen lateinisch aus, klingen aber anders.</p>
+  <div class="chips" id="abcG"></div>
   <div class="grid abc" id="abc"></div>
 </div></section>
 
 <section class="band" id="wortschatz"><div class="in">
   <h2>Die wichtigsten Wörter</h2>
-  <p class="hint">Rund 100 Grundwörter nach Themen. Antippen zum Anhören. Die Umschrift ist eine Aussprachehilfe auf Deutsch, keine offizielle Transliteration.</p>
+  <p class="hint">300 Grundwörter nach Themen. Wort antippen zum Anhören. Mit dem Kreis ○ rechts oben markierst du ein Wort als gelernt (✓) – nochmal tippen hebt es wieder auf. „Gelernte ausblenden“ blendet alle ✓-Wörter aus, erneut tippen zeigt sie wieder. Die Umschrift ist eine Aussprachehilfe auf Deutsch, keine offizielle Transliteration.</p>
+  <div class="tools" id="vbar"></div>
   <div id="vocab"></div>
 </div></section>
 
 <section class="band" id="nachsprechen" style="background:var(--tile)"><div class="in">
-  <h2>Sätze zum Nachsprechen</h2>
-  <p class="hint">Methode „Shadowing“: Satz anhören, Pause, laut nachsprechen. Im Auto-Modus wird jeder Satz zweimal gesprochen, danach bleibt eine Pause für dich.</p>
+  <h2>Nachsprechen: Deutsch, dann Russisch</h2>
+  <p class="hint">Im Auto-Modus hörst du erst den deutschen Satz, dann den russischen. Danach kommt eine Pause zum Nachsprechen, dann Russisch noch einmal und wieder eine Pause. Wähle „Nur Wörter“ (alle oder ein Thema) oder „Nur Sätze“. Ideal zum Lernen ohne Hinschauen, etwa im Auto. Mit „Gelernte ausblenden“ übst du nur Wörter, die du noch nicht kannst. Mit „✓ Kann ich“ markierst du ein Wort direkt beim Hören.</p>
   <div class="tools">
+    <div class="chips" id="autoMode" style="margin:0"><button type="button" class="chip" data-m="w" aria-pressed="false">Nur Wörter</button><button type="button" class="chip" data-m="s" aria-pressed="true">Nur Sätze</button></div>
+    <select id="autoSrc" aria-label="Wortthema" hidden></select>
+    <button type="button" class="chip" id="hideBtn2" aria-pressed="false">Gelernte ausblenden</button>
     <button type="button" class="pri" id="auto">▶ Auto-Modus starten</button>
     <span class="status" id="autoS"></span>
   </div>
+  <div class="now" id="now" hidden aria-live="polite"><span class="d" id="nowDe"></span><span class="r" id="nowRu"></span><button type="button" id="nowOk" hidden>✓ Kann ich</button></div>
   <ul class="sent" id="sent"></ul>
+</div></section>
+
+<section class="band" id="quiz"><div class="in qbox">
+  <h2>Quiz: Was hast du behalten?</h2>
+  <p class="hint">Zehn Fragen mit je vier Antworten. Richtige Antworten zählen auch in deinen Karteikarten als „Kann ich“, falsche kommen zurück auf „Nochmal“.</p>
+  <div class="tools">
+    <select id="qSel" aria-label="Quiz-Kategorie"></select>
+    <button type="button" id="qDir">RU → DE</button>
+    <button type="button" class="pri" id="qGo">Quiz starten</button>
+  </div>
+  <div id="qOut"></div>
 </div></section>
 
 <footer class="band"><div class="in">
@@ -171,14 +221,33 @@ const PLAN=[
 ];
 const ABC=[["А а","a","ма́ма"],["Б б","b","брат"],["В в","w","вода́"],["Г г","g","го́род"],["Д д","d","дом"],["Е е","je","есть"],["Ё ё","jo","ёж"],["Ж ж","sch wie Garage","журна́л"],["З з","s wie Sonne","зима́"],["И и","i","и́мя"],["Й й","j","чай"],["К к","k","кот"],["Л л","l","ла́мпа"],["М м","m","мо́ре"],["Н н","n","нос"],["О о","o (unbetont a)","окно́"],["П п","p","па́па"],["Р р","gerolltes r","ры́ба"],["С с","ss","сыр"],["Т т","t","торт"],["У у","u","у́тро"],["Ф ф","f","фо́то"],["Х х","ch wie Bach","хлеб"],["Ц ц","z","цирк"],["Ч ч","tsch","чай"],["Ш ш","sch","шко́ла"],["Щ щ","weiches schtsch","щи"],["Ъ ъ","Härtezeichen","объе́кт"],["Ы ы","dumpfes i","сыр"],["Ь ь","Weichheitszeichen","соль"],["Э э","e","э́то"],["Ю ю","ju","юг"],["Я я","ja","я́блоко"]];
 const V={
-"Begrüßung":[["Здра́вствуйте","sdrástwujtje","Guten Tag (formell)"],["Приве́т","priwjét","Hallo"],["До свида́ния","da swidánija","Auf Wiedersehen"],["Пока́","paká","Tschüss"],["Спаси́бо","spassíba","Danke"],["Пожа́луйста","paschálusta","Bitte"],["Да","da","Ja"],["Нет","njet","Nein"],["Извини́те","iswinítje","Entschuldigung"],["Как дела́?","kak djelá","Wie geht's?"],["Хорошо́","charaschó","Gut"],["Меня́ зову́т …","minjá sawút","Ich heiße …"],["О́чень прия́тно","ótschin prijátna","Freut mich"],["Я не понима́ю","ja nje panimáju","Ich verstehe nicht"]],
+"Begrüßung":[["Здра́вствуйте","sdrástwujtje","Guten Tag (formell)"],["Приве́т","priwjét","Hallo"],["До свида́ния","da swidánija","Auf Wiedersehen"],["Пока́","paká","Tschüss"],["Спаси́бо","spassíba","Danke"],["Пожа́луйста","paschálusta","Bitte"],["Да","da","Ja"],["Нет","njet","Nein"],["Извини́те","iswinítje","Entschuldigung"],["Как дела́?","kak djelá","Wie geht's?"],["Хорошо́","charaschó","Gut"],["Меня́ зову́т …","minjá sawút","Ich heiße …"],["О́чень прия́тно","ótschin prijátna","Freut mich"],["Я не понима́ю","ja nje panimáju","Ich verstehe nicht"],["До́брое у́тро","dóbraje útra","Guten Morgen"],["До́брый ве́чер","dóbryj wétschir","Guten Abend"],["Споко́йной но́чи","spakójnaj nótschi","Gute Nacht"]],
 "Zahlen":[["оди́н","adín","1"],["два","dwa","2"],["три","tri","3"],["четы́ре","tschitýrje","4"],["пять","pjat","5"],["шесть","schest","6"],["семь","sjem","7"],["во́семь","wóssim","8"],["де́вять","djéwit","9"],["де́сять","djéssit","10"],["два́дцать","dwázat","20"],["сто","sto","100"]],
 "Personen & Familie":[["я","ja","ich"],["ты","ty","du"],["он","on","er"],["она́","aná","sie"],["мы","my","wir"],["вы","wy","ihr / Sie"],["они́","aní","sie (Plural)"],["ма́ма","máma","Mama"],["па́па","pápa","Papa"],["брат","brat","Bruder"],["сестра́","sistrá","Schwester"],["друг","druk","Freund"],["семья́","simjá","Familie"]],
 "Essen & Trinken":[["вода́","wadá","Wasser"],["хлеб","chljep","Brot"],["ко́фе","kófe","Kaffee"],["чай","tschaj","Tee"],["молоко́","malakó","Milch"],["мя́со","mjása","Fleisch"],["ры́ба","rýba","Fisch"],["сыр","syr","Käse"],["я́блоко","jáblaka","Apfel"],["суп","sup","Suppe"]],
 "Orte":[["дом","dom","Haus, Zuhause"],["рабо́та","rabóta","Arbeit"],["магази́н","magasín","Geschäft"],["вокза́л","wagsál","Bahnhof"],["апте́ка","aptjéka","Apotheke"],["у́лица","úliza","Straße"],["го́род","górat","Stadt"],["туале́т","tualjét","Toilette"]],
 "Verben":[["говори́ть","gawarít","sprechen"],["понима́ть","panimát","verstehen"],["хоте́ть","chatjét","wollen"],["есть","jest","essen"],["пить","pit","trinken"],["идти́","ittí","gehen"],["знать","snat","wissen"],["люби́ть","ljubít","lieben, mögen"],["жить","schyt","wohnen, leben"],["рабо́тать","rabótat","arbeiten"],["учи́ть","utschít","lernen"]],
 "Fragen & Zeit":[["что?","schto","was?"],["кто?","kto","wer?"],["где?","gdje","wo?"],["когда́?","kagdá","wann?"],["ско́лько?","skólka","wie viel?"],["почему́?","patschimú","warum?"],["сего́дня","siwódnja","heute"],["за́втра","sáftra","morgen"],["вчера́","ftschirá","gestern"],["сейча́с","sejtschás","jetzt"]],
-"Adjektive":[["большо́й","balschój","groß"],["ма́ленький","málinkij","klein"],["хоро́ший","charóschij","gut"],["плохо́й","plachój","schlecht"],["но́вый","nówyj","neu"],["ста́рый","stáryj","alt"]]
+"Alltag":[["де́ньги","djéngi","Geld"],["маши́на","maschýna","Auto"],["вре́мя","wrémja","Zeit"],["здесь","sdjes","hier"],["там","tam","dort"],["де́лать","djélat","machen"],["пи́во","píwa","Bier"],["счёт","schtschot","Rechnung"]],
+"Adjektive":[["большо́й","balschój","groß"],["ма́ленький","málinkij","klein"],["хоро́ший","charóschij","gut"],["плохо́й","plachój","schlecht"],["но́вый","nówyj","neu"],["ста́рый","stáryj","alt"]],
+"Mehr Zahlen":[["оди́ннадцать","adínazat","11"],["двена́дцать","dwinázat","12"],["пятна́дцать","pitnázat","15"],["три́дцать","trízat","30"],["со́рок","sórak","40"],["пятьдеся́т","pidissját","50"],["ты́сяча","týssitscha","1000"]],
+"Wochentage":[["понеде́льник","panidjélnik","Montag"],["вто́рник","ftórnik","Dienstag"],["среда́","sridá","Mittwoch"],["четве́рг","tschitwjérk","Donnerstag"],["пя́тница","pjátniza","Freitag"],["суббо́та","subóta","Samstag"],["воскресе́нье","waskrissjénje","Sonntag"],["неде́ля","nidjélja","Woche"]],
+"Farben":[["кра́сный","krásnyj","rot"],["си́ний","ssínij","blau"],["зелёный","siljónyj","grün"],["жёлтый","schóltyj","gelb"],["бе́лый","bjélyj","weiß"],["чёрный","tschórnyj","schwarz"],["се́рый","ssjéryj","grau"]],
+"Reise & Unterwegs":[["самолёт","samaljót","Flugzeug"],["аэропо́рт","aeropórt","Flughafen"],["гости́ница","gastíniza","Hotel"],["биле́т","biljét","Fahrkarte, Ticket"],["по́езд","pójist","Zug"],["такси́","taksí","Taxi"],["па́спорт","páspart","Reisepass"],["нале́во","naljéwa","links"],["напра́во","napráwa","rechts"],["пря́мо","prjáma","geradeaus"]],
+"Körper & Gesundheit":[["голова́","galawá","Kopf"],["рука́","ruká","Hand, Arm"],["нога́","nagá","Bein, Fuß"],["глаз","glas","Auge"],["живо́т","schywót","Bauch"],["врач","wratsch","Arzt"],["боли́т","balít","es tut weh"],["У меня́ боли́т …","u minjá balít","Mir tut … weh"]],
+"Wetter & Natur":[["пого́да","pagóda","Wetter"],["со́лнце","sónze","Sonne"],["дождь","doscht","Regen"],["снег","snjek","Schnee"],["тепло́","tipló","warm"],["хо́лодно","chóladna","kalt"],["мо́ре","mórje","Meer"]],
+"Mehr Verben":[["ви́деть","wídit","sehen"],["слу́шать","slúschat","hören"],["чита́ть","tschitát","lesen"],["писа́ть","pissát","schreiben"],["спать","spat","schlafen"],["покупа́ть","pakupát","kaufen"],["ждать","schdat","warten"],["мочь","motsch","können"]],
+"Zahlen 13–90":[["трина́дцать","trinázat","13"],["четы́рнадцать","tschitýrnazat","14"],["шестна́дцать","schysnázat","16"],["семна́дцать","simnázat","17"],["восемна́дцать","wassimnázat","18"],["девятна́дцать","diwitnázat","19"],["шестьдеся́т","schysdissját","60"],["се́мьдесят","sjémdissit","70"],["во́семьдесят","wóssimdissit","80"],["девяно́сто","diwinósta","90"]],
+"Familie & Menschen":[["муж","musch","Ehemann"],["жена́","schyná","Ehefrau"],["сын","syn","Sohn"],["дочь","dotsch","Tochter"],["ребёнок","ribjónak","Kind"],["де́ти","djéti","Kinder"],["де́душка","djéduschka","Großvater"],["ба́бушка","bábuschka","Großmutter"],["мужчи́на","muschtschína","Mann"],["же́нщина","schénschtschina","Frau"],["подру́га","padrúga","Freundin"],["сосе́д","sassjét","Nachbar"],["челове́к","tschilawjék","Mensch"],["лю́ди","ljúdi","Leute"]],
+"Zuhause":[["кварти́ра","kwartíra","Wohnung"],["ко́мната","kómnata","Zimmer"],["ку́хня","kúchnja","Küche"],["дверь","dwjer","Tür"],["окно́","aknó","Fenster"],["стол","stol","Tisch"],["стул","stul","Stuhl"],["крова́ть","krawát","Bett"],["ключ","kljutsch","Schlüssel"],["телефо́н","tilifón","Telefon"],["свет","swjet","Licht"],["сад","sat","Garten"]],
+"Mehr Essen":[["карто́фель","kartófil","Kartoffeln"],["о́вощи","ówaschtschi","Gemüse"],["фру́кты","frúkty","Obst"],["яйцо́","jijzó","Ei"],["ма́сло","másla","Butter, Öl"],["соль","sol","Salz"],["са́хар","ssáchar","Zucker"],["ку́рица","kúriza","Huhn"],["сала́т","salát","Salat"],["сок","sok","Saft"],["вино́","winó","Wein"],["за́втрак","sáftrak","Frühstück"],["обе́д","abjét","Mittagessen"],["у́жин","úschyn","Abendessen"],["вку́сно","fkúsna","lecker"]],
+"Restaurant & Einkaufen":[["рестора́н","ristarán","Restaurant"],["кафе́","kafé","Café"],["меню́","minjú","Speisekarte"],["ры́нок","rýnak","Markt"],["цена́","zyná","Preis"],["до́рого","dóraga","teuer"],["дёшево","djóschywa","billig"],["ка́рта","kárta","Karte"],["откры́то","atkrýta","geöffnet"],["закры́то","sakrýta","geschlossen"],["таре́лка","tarjélka","Teller"],["стака́н","stakán","Trinkglas"]],
+"In der Stadt":[["шко́ла","schkóla","Schule"],["больни́ца","balníza","Krankenhaus"],["банк","bank","Bank (Geld)"],["по́чта","pótschta","Post"],["парк","park","Park"],["мост","most","Brücke"],["пло́щадь","plóschtschit","Platz"],["це́рковь","zérkaf","Kirche"],["музе́й","musjéj","Museum"],["теа́тр","tiátr","Theater"],["метро́","mitró","U-Bahn"],["остано́вка","astanófka","Haltestelle"],["авто́бус","aftóbus","Bus"],["велосипе́д","wilassipjét","Fahrrad"],["вход","fchot","Eingang"],["вы́ход","wýchat","Ausgang"]],
+"Tageszeit & Jahreszeit":[["день","djen","Tag"],["у́тро","útra","Morgen (Tageszeit)"],["ве́чер","wjétschir","Abend"],["ночь","notsch","Nacht"],["час","tschas","Stunde"],["мину́та","minúta","Minute"],["ме́сяц","mjéssiz","Monat"],["год","got","Jahr"],["весна́","wisná","Frühling"],["ле́то","ljéta","Sommer"],["о́сень","óssin","Herbst"],["зима́","simá","Winter"],["всегда́","fsigdá","immer"],["никогда́","nikagdá","nie"],["ча́сто","tschásta","oft"],["пото́м","patóm","danach, später"],["ра́но","rána","früh"],["по́здно","pósna","spät"]],
+"Verben für jeden Tag":[["дать","dat","geben"],["взять","wsjat","nehmen"],["сказа́ть","skasát","sagen"],["спра́шивать","spráschywat","fragen"],["отвеча́ть","atwitschát","antworten"],["помога́ть","pamagát","helfen"],["открыва́ть","atkrywát","öffnen"],["закрыва́ть","sakrywát","schließen"],["е́хать","jéchat","fahren"],["гуля́ть","gulját","spazieren gehen"],["гото́вить","gatówit","kochen"],["ду́мать","dúmat","denken"],["смотре́ть","smatrjét","schauen"],["игра́ть","igrát","spielen"],["бе́гать","bjégat","laufen, joggen"],["пла́вать","pláwat","schwimmen"],["сиде́ть","ssidjét","sitzen"],["стоя́ть","staját","stehen"],["иска́ть","iskát","suchen"],["встреча́ть","fstritschát","treffen"]],
+"Mehr Adjektive":[["краси́вый","krassíwyj","schön"],["молодо́й","maladój","jung"],["горя́чий","garjátschij","heiß"],["холо́дный","chalódnyj","kalt (Adjektiv)"],["дли́нный","dlínnyj","lang"],["коро́ткий","karótkij","kurz"],["бы́стрый","býstryj","schnell"],["ме́дленный","mjédlinnyj","langsam"],["си́льный","ssílnyj","stark"],["сла́бый","slábyj","schwach"],["тяжёлый","tischólyj","schwer"],["лёгкий","ljóchkij","leicht"],["свобо́дный","swabódnyj","frei"],["интере́сный","intirjésnyj","interessant"]],
+"Sport & Gesundheit":[["спина́","spiná","Rücken"],["плечо́","plitschó","Schulter"],["коле́но","kaljéna","Knie"],["се́рдце","sjérze","Herz"],["лека́рство","likárstwa","Medikament"],["здоро́вье","sdarówje","Gesundheit"],["спорт","sport","Sport"],["трениро́вка","trinirófka","Training"],["мы́шца","mýschza","Muskel"]],
+"Kleine Wörter":[["и","i","und"],["и́ли","íli","oder"],["но","no","aber"],["не","nje","nicht"],["о́чень","ótschin","sehr"],["с","s","mit"],["без","bjes","ohne"],["то́же","tósche","auch"],["мо́жно","móschna","man kann, man darf"],["ну́жно","núschna","man muss, nötig"]]
 };
 const S=[["Здра́вствуйте! Меня́ зову́т А́нна.","Guten Tag! Ich heiße Anna."],["Как вас зову́т?","Wie heißen Sie?"],["О́чень прия́тно.","Freut mich sehr."],["Я из Герма́нии.","Ich komme aus Deutschland."],["Я немно́го говорю́ по-ру́сски.","Ich spreche ein bisschen Russisch."],["Повтори́те, пожа́луйста.","Wiederholen Sie bitte."],["Говори́те ме́дленнее, пожа́луйста.","Sprechen Sie bitte langsamer."],["Ско́лько э́то сто́ит?","Was kostet das?"],["Где нахо́дится вокза́л?","Wo ist der Bahnhof?"],["Я хочу́ ко́фе с молоко́м.","Ich möchte Kaffee mit Milch."],["Счёт, пожа́луйста.","Die Rechnung, bitte."],["Я учу́ ру́сский язы́к.","Ich lerne Russisch."],["Мне нра́вится э́тот го́род.","Mir gefällt diese Stadt."],["Что вы де́лаете сего́дня ве́чером?","Was machen Sie heute Abend?"],["До за́втра!","Bis morgen!"]];
 
@@ -186,54 +255,107 @@ const $=id=>document.getElementById(id);
 const strip=s=>s.replace(/́/g,'').replace('…','');
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let hideK=store.get('ru-hide',false),rsArm=false;
 
 /* Sprachausgabe */
-let voice=null,rate=store.get('ru-rate',0.85);
+let voice=null,deVoice=null,rate=store.get('ru-rate',0.85),tries=0;
 const hasTTS='speechSynthesis' in window;
 function findVoice(){
   if(!hasTTS){$('voice').className='voice warn';$('voice').textContent='Dein Browser unterstützt keine Sprachausgabe. Öffne die Seite in Chrome, Edge oder Safari.';return}
   const vs=speechSynthesis.getVoices();
   voice=vs.find(v=>/^ru/i.test(v.lang))||null;
+  deVoice=vs.find(v=>/^de/i.test(v.lang))||null;
   const el=$('voice');
   if(voice){el.className='voice';el.textContent='Russische Stimme: '+voice.name+' – tippe auf ein Wort zum Anhören.'}
+  else if(!vs.length&&tries<8){tries++;el.className='voice';el.textContent='Stimme wird gesucht …';setTimeout(findVoice,500)}
+  else if(!vs.length){el.className='voice warn';el.innerHTML='Dein Gerät meldet keine Stimmenliste. Tippe trotzdem auf „Stimme testen“. Bleibt es still: Handy nicht auf lautlos stellen (iPhone: Schalter an der Seite), Lautstärke hoch, oder die Seite in Safari bzw. Chrome statt in der App öffnen. <button type="button" id="vTest" style="margin-top:8px">▶ Stimme testen</button>';$('vTest').onclick=()=>say('Здравствуйте! Я учу русский язык.')}
   else if(vs.length){el.className='voice warn';el.innerHTML='Keine russische Stimme gefunden. Windows: Einstellungen → Zeit und Sprache → Sprache → Russisch hinzufügen (mit Sprachausgabe). Mac: Systemeinstellungen → Bedienungshilfen → Gesprochene Inhalte → Systemstimme → Russisch. Danach Seite neu laden.'}
 }
-if(hasTTS){findVoice();speechSynthesis.onvoiceschanged=findVoice;setTimeout(findVoice,800)}
-function say(t,done){
-  if(!hasTTS){done&&done();return}
-  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(strip(t));u.lang='ru-RU';if(voice)u.voice=voice;u.rate=rate;if(done){u.onend=done;u.onerror=done}speechSynthesis.speak(u)}catch(e){done&&done()}
+if(hasTTS){findVoice();try{speechSynthesis.onvoiceschanged=findVoice}catch(e){}}
+function say(t,done,de){
+  let fired=false,safe=null;const fin=()=>{if(fired)return;fired=true;clearTimeout(safe);done&&done()};
+  if(!hasTTS){fin();return}
+  try{speechSynthesis.cancel();const txt=strip(t),u=new SpeechSynthesisUtterance(txt);
+    if(de){u.lang='de-DE';if(deVoice)u.voice=deVoice;u.rate=Math.min(1,rate+0.1)}else{u.lang='ru-RU';if(voice)u.voice=voice;u.rate=rate}
+    if(done){u.onend=fin;u.onerror=fin;safe=setTimeout(fin,3000+txt.length*160/u.rate)}
+    speechSynthesis.speak(u)}catch(e){fin()}
 }
 $('rate').value=rate;const showRate=()=>$('rateV').textContent=String(rate.toFixed(2)).replace('.',',')+'×';showRate();
 $('rate').addEventListener('input',e=>{rate=+e.target.value;showRate();store.set('ru-rate',rate)});
 
 /* Inhalte rendern */
 $('weeks').innerHTML=PLAN.map(([w,t,d])=>`<li><b>${w}</b><div><strong>${t}</strong><span>${d}</span></div></li>`).join('');
-$('abc').innerHTML=ABC.map(([l,s,w])=>`<button class="tile" type="button" data-say="${esc(w)}"><span class="r">${l}</span><span class="x">${esc(s)}</span><span class="d">${esc(w)}</span></button>`).join('');
-$('vocab').innerHTML=Object.entries(V).map(([c,ws])=>`<h3 class="cat">${c}</h3><div class="grid">${ws.map(([r,t,d])=>`<button class="tile" type="button" data-say="${esc(r)}"><span class="r">${esc(r)}</span><span class="x">${esc(t)}</span><span class="d">${esc(d)}</span></button>`).join('')}</div>`).join('');
+const AG=[['Alle',''],['Wie im Deutschen','АКМОТ'],['Falsche Freunde','ВЕНРСУХ'],['Neue Formen','БГДЗИЙЛПФ'],['Zischlaute & Co.','ЖЦЧШЩЫЭ'],['Weich & hart','ЁЮЯЬЪ']];
+let abcG=0;
+function renderAbc(){
+  $('abcG').innerHTML=AG.map(([n],i)=>`<button type="button" class="chip" data-g="${i}" aria-pressed="${i===abcG}">${esc(n)}</button>`).join('');
+  const set=AG[abcG][1];
+  $('abc').innerHTML=ABC.filter(([l])=>!set||set.includes(l[0])).map(([l,s,w])=>`<button class="tile" type="button" data-say="${esc(w)}"><span class="r">${l}</span><span class="x">${esc(s)}</span><span class="d">${esc(w)}</span></button>`).join('');
+}
+renderAbc();
+$('abcG').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){abcG=+b.dataset.g;renderAbc()}});
+
+/* Lerntage abhaken (12 Wochen = 84 Tage) */
+let days=new Set(store.get('ru-days',[]));
+function renderDays(){
+  let nx=0;for(let i=1;i<=84;i++){if(!days.has(i)){nx=i;break}}
+  $('dsum').textContent=days.size+' von 84 Lerntagen geschafft';
+  $('days').innerHTML=Array.from({length:84},(_,k)=>{const d=k+1;return `<button type="button" data-day="${d}" class="${days.has(d)?'dn':''} ${d===nx?'nx':''}" aria-label="Tag ${d}${days.has(d)?' erledigt':''}">${days.has(d)?'✓':d}</button>`}).join('');
+}
+renderDays();
+$('days').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const d=+b.dataset.day;days.has(d)?days.delete(d):days.add(d);store.set('ru-days',[...days]);renderDays()});
+function renderVocab(){
+  const k=ALL.filter(w=>known.has(w.r)).length;
+  $('vbar').innerHTML=`<button type="button" class="chip" id="hideBtn" aria-pressed="${hideK}">Gelernte ausblenden</button><button type="button" id="rsAll">Alle Markierungen aufheben</button><span class="status">${k} von ${ALL.length} gelernt${hideK&&k?' · ausgeblendet':''}</span>`;
+  $('vocab').innerHTML=Object.entries(V).map(([c,ws])=>{const kc=ws.filter(w=>known.has(w[0])).length,vis=ws.filter(w=>!(hideK&&known.has(w[0])));return `<h3 class="cat">${esc(c)} <small>${kc}/${ws.length} gelernt</small></h3>`+(vis.length?`<div class="grid">${vis.map(([r,t,d])=>{const kn=known.has(r);return `<div class="tw${kn?' kn':''}"><button class="tile" type="button" data-say="${esc(r)}"><span class="r">${esc(r)}</span><span class="x">${esc(t)}</span><span class="d">${esc(d)}</span></button><button type="button" class="mk" data-k="${esc(r)}" aria-pressed="${kn}" aria-label="${esc(strip(r))} ${kn?'wieder als offen markieren':'als gelernt markieren'}">${kn?'✓':'○'}</button></div>`}).join('')}</div>`:`<p class="hint">Alles gelernt ✓</p>`)}).join('');
+}
+function syncAll(){renderVocab();draw();$('hideBtn2').setAttribute('aria-pressed',hideK)}
+function markRu(r,on){on?known.add(r):known.delete(r);store.set('ru-known',[...known])}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#hideBtn,#hideBtn2')){hideK=!hideK;store.set('ru-hide',hideK);stopAuto();syncAll();return}
+  const m=e.target.closest('[data-k]');if(m){markRu(m.dataset.k,!known.has(m.dataset.k));syncAll();return}
+  const rs=e.target.closest('#rsAll');if(rs){if(!rsArm){rsArm=true;rs.textContent='Sicher? Nochmal tippen';setTimeout(()=>{if(rsArm){rsArm=false;renderVocab()}},4000);return}rsArm=false;known.clear();store.set('ru-known',[]);syncAll();return}
+  const o=e.target.closest('#nowOk');if(o&&o.dataset.r){const r=o.dataset.r,on=!known.has(r);markRu(r,on);o.textContent=on?'✓ Gelernt – tippen zum Aufheben':'✓ Kann ich';renderVocab();draw()}
+});
 $('sent').innerHTML=S.map(([r,d],i)=>`<li id="s${i}"><button class="play" type="button" data-say="${esc(r)}" aria-label="Satz ${i+1} anhören">▶</button><div><span class="r">${esc(r)}</span><span class="d">${esc(d)}</span></div></li>`).join('');
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(!b)return;stopAuto();document.querySelectorAll('.tile.on').forEach(x=>x.classList.remove('on'));if(b.classList.contains('tile'))b.classList.add('on');say(b.dataset.say)});
 
 /* Auto-Modus (Shadowing) */
-let autoOn=false,timer=null;
-function stopAuto(){if(!autoOn)return;autoOn=false;clearTimeout(timer);if(hasTTS)speechSynthesis.cancel();$('auto').textContent='▶ Auto-Modus starten';$('autoS').textContent='';document.querySelectorAll('.sent li.on').forEach(x=>x.classList.remove('on'))}
-function step(i,rep){
+let autoOn=false,timer=null,L=[],src='Sätze';
+let mode='s';
+$('autoSrc').innerHTML=['Alle Wörter',...Object.keys(V)].map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+function setMode(m){stopAuto();mode=m;$('autoMode').querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('autoSrc').hidden=m!=='w'}
+$('autoMode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)setMode(b.dataset.m)});
+const listFor=c=>c==='Sätze'?S.map(([r,d])=>[r,d]):(c==='Alle Wörter'?Object.values(V).flat():V[c]).filter(w=>!(hideK&&known.has(w[0]))).map(w=>[w[0],w[2]]);
+function stopAuto(){if(!autoOn)return;autoOn=false;clearTimeout(timer);if(hasTTS)speechSynthesis.cancel();$('auto').textContent='▶ Auto-Modus starten';$('autoS').textContent='';$('now').hidden=true;document.querySelectorAll('.sent li.on').forEach(x=>x.classList.remove('on'))}
+const wait=(ms,f)=>{clearTimeout(timer);timer=setTimeout(()=>{if(autoOn)f()},ms)};
+const status=t=>$('autoS').textContent=t;
+function step(i){
   if(!autoOn)return;
-  if(i>=S.length){stopAuto();$('autoS').textContent='Fertig – super!';return}
+  if(i>=L.length){stopAuto();status('Fertig – super!');return}
   document.querySelectorAll('.sent li.on').forEach(x=>x.classList.remove('on'));
-  const li=$('s'+i);li.classList.add('on');li.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  $('autoS').textContent='Satz '+(i+1)+' von '+S.length+' – hören';
-  const txt=S[i][0],pause=Math.max(1800,strip(txt).length*130/rate);
-  say(txt,()=>{if(!autoOn)return;$('autoS').textContent='Satz '+(i+1)+' – jetzt du!';timer=setTimeout(()=>rep?step(i,false):step(i+1,true),pause)});
+  if(src==='Sätze'){const li=$('s'+i);li.classList.add('on')}
+  const [ru,de]=L[i],n=(i+1)+'/'+L.length,pause=Math.max(2200,strip(ru).length*170/rate);
+  $('now').hidden=false;$('nowDe').textContent=de;$('nowRu').textContent='';const ob=$('nowOk');ob.hidden=src==='Sätze';ob.dataset.r=ru;ob.textContent=known.has(ru)?'✓ Gelernt – tippen zum Aufheben':'✓ Kann ich';
+  status(n+' · Deutsch');
+  say(de,()=>wait(600,()=>{
+    $('nowRu').textContent=ru;status(n+' · Russisch');
+    say(ru,()=>{status(n+' · Jetzt du!');wait(pause,()=>{
+      status(n+' · Noch einmal');
+      say(ru,()=>{status(n+' · Jetzt du!');wait(pause,()=>step(i+1))});
+    })});
+  }),true);
 }
-$('auto').addEventListener('click',()=>{if(autoOn){stopAuto();return}autoOn=true;$('auto').textContent='■ Stopp';step(0,true)});
+$('auto').addEventListener('click',()=>{if(autoOn){stopAuto();return}src=mode==='s'?'Sätze':$('autoSrc').value;L=listFor(src);if(!L.length){status('Alles gelernt – schalte „Gelernte ausblenden“ aus, um zu wiederholen.');return}autoOn=true;$('auto').textContent='■ Stopp';$('now').scrollIntoView({block:'nearest'});step(0)});
+$('autoSrc').addEventListener('change',stopAuto);
 
 /* Karteikarten */
 const ALL=Object.entries(V).flatMap(([c,ws])=>ws.map(w=>({c,r:w[0],t:w[1],d:w[2]})));
 let known=new Set(store.get('ru-known',[])),cat=store.get('ru-cat','Begrüßung'),dir=store.get('ru-dir','ru'),showT=store.get('ru-show',true),flipped=false,cur=null;
 $('fcSel').innerHTML=['Alle',...Object.keys(V)].map(c=>`<option${c===cat?' selected':''}>${c}</option>`).join('');
 const pool=()=>ALL.filter(w=>cat==='Alle'||w.c===cat);
-function pick(){const p=pool(),open=p.filter(w=>!known.has(w.r));const src=open.length?open:p;let n;do{n=src[Math.floor(Math.random()*src.length)]}while(src.length>1&&n===cur);cur=n;flipped=false;draw()}
+function pick(){const p=pool(),open=p.filter(w=>!known.has(w.r));const src=open.length?open:p;let n;do{n=src[Math.floor(Math.random()*src.length)]}while(src.length>1&&n===cur);cur=n;flipped=false;draw();renderVocab()}
 function draw(){
   const p=pool(),k=p.filter(w=>known.has(w.r)).length;
   $('fcCat').textContent=cat==='Alle'?'Alle Kategorien':cat;
@@ -254,7 +376,34 @@ $('fcAgain').addEventListener('click',()=>{known.delete(cur.r);store.set('ru-kno
 $('fcSel').addEventListener('change',e=>{cat=e.target.value;store.set('ru-cat',cat);pick()});
 $('fcDir').addEventListener('click',()=>{dir=dir==='ru'?'de':'ru';store.set('ru-dir',dir);flipped=false;draw()});
 $('fcReset').addEventListener('click',()=>{pool().forEach(w=>known.delete(w.r));store.set('ru-known',[...known]);pick()});
-pick();
+pick();syncAll();
+
+/* Quiz */
+let best=store.get('ru-best',{}),qCat='Alle',qRu=true,Q=[],qi=0,sc=0;
+const mix=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+function qOpts(){$('qSel').innerHTML=['Alle',...Object.keys(V)].map(c=>`<option value="${esc(c)}"${c===qCat?' selected':''}>${esc(c)}${best[c]!=null?' · Bestwert '+best[c]+'/10':''}</option>`).join('')}
+qOpts();
+$('qSel').addEventListener('change',e=>{qCat=e.target.value;$('qOut').innerHTML=''});
+$('qDir').addEventListener('click',()=>{qRu=!qRu;$('qDir').textContent=qRu?'RU → DE':'DE → RU'});
+$('qGo').addEventListener('click',()=>{
+  const p=ALL.filter(w=>qCat==='Alle'||w.c===qCat),src=p.length>=4?p:ALL;
+  Q=mix(p).slice(0,10).map(w=>({w,o:mix([w,...mix(src.filter(x=>x!==w&&x.d!==w.d)).slice(0,3)])}));qi=0;sc=0;qDraw();
+});
+function qDraw(){
+  const el=$('qOut');
+  if(qi>=Q.length){if(best[qCat]==null||sc>best[qCat]){best[qCat]=sc;store.set('ru-best',best)}qOpts();
+    el.innerHTML=`<div class="qcard"><div class="score">${sc}/${Q.length}</div><span class="tr">${sc>=8?'Отли́чно! Ausgezeichnet!':sc>=5?'Хорошо́! Gut gemacht.':'Weiter üben – das wird!'}</span><span class="sub">Bestwert „${esc(qCat)}“: ${best[qCat]}/10</span><button type="button" class="pri" id="qAgain">Neues Quiz</button></div>`;
+    $('qAgain').onclick=()=>$('qGo').click();return}
+  const {w,o}=Q[qi];
+  el.innerHTML=`<div class="qcard"><span class="sub">Frage ${qi+1} von ${Q.length} · ${sc} richtig</span>${qRu?`<span class="big">${esc(w.r)}</span><span class="sub">${esc(w.t)}</span><button type="button" data-say="${esc(w.r)}" style="justify-self:center">▶ Anhören</button>`:`<span class="big">${esc(w.d)}</span>`}</div><div class="opts">${o.map((x,i)=>`<button type="button" data-q="${i}">${esc(qRu?x.d:x.r)}</button>`).join('')}</div>`;
+}
+$('qOut').addEventListener('click',e=>{
+  const b=e.target.closest('[data-q]');if(!b||b.disabled)return;
+  const {w,o}=Q[qi],ok=o[+b.dataset.q]===w;if(ok)sc++;
+  $('qOut').querySelectorAll('[data-q]').forEach(x=>{x.disabled=true;if(o[+x.dataset.q]===w)x.classList.add('rr')});if(!ok)b.classList.add('ww');
+  say(w.r);ok?known.add(w.r):known.delete(w.r);store.set('ru-known',[...known]);syncAll();
+  const n=document.createElement('button');n.type='button';n.className='pri';n.style.marginTop='12px';n.textContent=qi+1<Q.length?'Weiter':'Ergebnis';n.onclick=()=>{qi++;qDraw()};$('qOut').appendChild(n);n.focus();
+});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 }
